@@ -61,7 +61,7 @@ towards and follows the areas you answered in run one. A coverage bar counts cor
 projects met, and **Surprise me** pulls one random project you have never been shown, with a line
 about why it is worth a look.
 
-163 corners, hand written, covering every category the questionnaire leaves untouched plus the deep
+162 corners, hand written, covering every category the questionnaire leaves untouched plus the deep
 end of the ones it only skims.
 
 The **Explore** tab is untouched: all 177 categories, filterable, sortable, every category page a
@@ -95,7 +95,7 @@ project ends up in at least one browsable category, and that no burrow would eve
 index.html              app shell
 assets/style.css        all styling
 assets/questions.js     the questionnaire — questions, taste axes, must-haves
-assets/burrows.js       the rabbit hole — 163 discovery prompts and how they connect
+assets/burrows.js       the rabbit hole — 162 discovery prompts and how they connect
 assets/app.js           engine: gate, deck, taste scoring, results, descent, explore, search, list
 data/apps.json          generated catalogue (912 KB) — the only data file the app loads
 scripts/build_data.py   merges the sources into data/apps.json

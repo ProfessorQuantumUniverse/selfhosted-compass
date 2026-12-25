@@ -432,7 +432,7 @@ const BURROWS = [
   q:'A site that is just files, and therefore never falls over?',
   h:'Markdown in, HTML out. Nothing to patch, nothing to breach, hosted anywhere including a spare Pi.' },
 
-{ id:'b_platform', r:'web', c:'platform', near:['b_selfhostdeep','b_deploy','b_panels'],
+{ id:'b_platform', r:'web', c:['self-hosting-solutions','platform'], near:['b_selfhostdeep','b_deploy','b_panels'],
   q:'Turn a spare box into an appliance with an app store?',
   h:'One install, then you add services by clicking. The fastest route from bare metal to something the household uses.' },
 
@@ -656,11 +656,7 @@ const BURROWS = [
   q:'Run a browser on the server and drive it from a tab?',
   h:'Isolated, shareable, and it keeps whatever it downloads on the other side of the network from your laptop.' },
 
-{ id:'b_mobileapps', r:'misc', c:['android','ios'], near:['b_localsend','b_track'],
-  q:'Phone apps that talk only to your server?',
-  h:'The small client side of self-hosting — apps whose only backend is the one you are already running.' },
-
-{ id:'b_localsend', r:'misc', c:['file-transfer-single-click-drag-n-drop-upload'], deep:true, near:['b_clipboard','b_shots','b_mobileapps'],
+{ id:'b_localsend', r:'misc', c:['file-transfer-single-click-drag-n-drop-upload'], deep:true, near:['b_clipboard','b_shots'],
   q:'Send a file to the laptop across the table?',
   h:'No cable, no cloud round trip, no account. It finds the other device on the wifi and sends it directly.' },
 

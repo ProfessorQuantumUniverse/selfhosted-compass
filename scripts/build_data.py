@@ -20,7 +20,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CACHE = os.path.join(ROOT, '.cache')
 OUT = os.path.join(ROOT, 'data', 'apps.json')
 OFFLINE = '--offline' in sys.argv
-SELFHST = 'https://selfhst.github.io/cdn/directory/'
+SELFHST = 'https://r2.selfh.st/directory/'
 
 os.makedirs(CACHE, exist_ok=True)
 os.makedirs(os.path.dirname(OUT), exist_ok=True)
@@ -71,6 +71,14 @@ def repo_key(url):
 
 def slug(s):
     return re.sub(r'-+', '-', re.sub(r'[^a-z0-9]+', '-', (s or '').lower())).strip('-')
+
+
+def health(last_commit):
+    """G / Y / R by age of the last commit: up to 180 days, up to a year, older."""
+    if not last_commit:
+        return ''
+    age = (datetime.date.today() - datetime.date.fromisoformat(last_commit)).days
+    return 'G' if age <= 180 else 'Y' if age <= 365 else 'R'
 
 
 # --------------------------------------------------------------------------- 1
@@ -137,35 +145,31 @@ def load_awesome_sysadmin():
 # --------------------------------------------------------------------------- 3
 def load_selfhst():
     sw = json.load(open(fetch(SELFHST + 'software.json', 'selfhst-software.json'), encoding='utf-8'))
-    tags = json.load(open(fetch(SELFHST + 'tags.json', 'selfhst-tags.json'), encoding='utf-8'))
-    alts = json.load(open(fetch(SELFHST + 'alternatives.json', 'selfhst-alternatives.json'), encoding='utf-8'))
-    lics = json.load(open(fetch(SELFHST + 'licenses.json', 'selfhst-licenses.json'), encoding='utf-8'))
-    langs = json.load(open(fetch(SELFHST + 'languages.json', 'selfhst-languages.json'), encoding='utf-8'))
-    tag_by_id = {t[0]: t[1] for t in tags}
-    alt_by_id = {a[0]: a[1] for a in alts}
+    metrics = json.load(open(fetch(SELFHST + 'metrics.json', 'selfhst-metrics.json'), encoding='utf-8'))
+    tag_by_id, alt_by_id = sw['tags'], sw['alternatives']      # both keyed by the id as a string
+    metric_by_id = {m['id']: m for m in metrics['apps']}
     out = []
-    for r in sw:
-        (_id, name, sl, site, repo, desc, host, lic_i, lang_i,
-         icon_kind, icon_slug, icon_variant, _y, stars, forks, last,
-         health, tag_ids, alt_ids) = r[:19]
-        if host == 'Closed':                       # non-free entries in the selfh.st directory
+    for r in sw['entries']:
+        if r['source'] == 'Closed' or r['license'] == 'Proprietary':   # non-free entries in the directory
             continue
+        m = metric_by_id.get(r['id'], {})
+        last = str(m.get('commit') or '')[:10]
         ic = ''
-        if icon_kind == 'Icons':
-            ic = icon_slug or sl
-            if icon_variant == 'Light':
+        if r['icon_source'] == 'Icons':
+            ic = r['icon_override'] or r['reference']
+            if r['icon_modifier'] == 'Light':
                 ic = ic + '-light'
         out.append({
-            'n': name,
-            'd': (desc or '').strip(),
-            'u': ('https://' + site) if site and not site.startswith('http') else (site or ''),
-            's': ('https://' + repo) if repo and not repo.startswith('http') else (repo or ''),
-            'lic': [lics[int(lic_i)]] if str(lic_i).isdigit() and int(lic_i) < len(lics) else [],
-            'plat': [langs[int(lang_i)]] if str(lang_i).isdigit() and int(lang_i) < len(langs) else [],
-            'cat': [], 'kw': [tag_by_id[t] for t in tag_ids if t in tag_by_id],
-            'alt': [alt_by_id[a] for a in alt_ids if a in alt_by_id],
-            'st': int(stars or 0), 'up': str(last or '')[:10], 'demo': '',
-            'ic': ic, 'health': health, 'src': ['selfh.st'],
+            'n': r['name'],
+            'd': (r['description'] or '').strip(),
+            'u': r['website'] or '',
+            's': r['repository'] or '',
+            'lic': [r['license']] if r['license'] else [],
+            'plat': [r['language']] if r['language'] else [],
+            'cat': [], 'kw': [tag_by_id[str(t)] for t in r['tags'] if str(t) in tag_by_id],
+            'alt': [alt_by_id[str(a)] for a in r['alternatives'] if str(a) in alt_by_id],
+            'st': int(m.get('stars') or 0), 'up': last, 'demo': '',
+            'ic': ic, 'health': health(last), 'src': ['selfh.st'],
         })
     log(f'selfh.st: {len(out)} free projects')
     return out
@@ -484,6 +488,10 @@ CANON = {
  'tools': 'Miscellaneous', 'sysadmin-automation': 'Build and software organization tools',
  # learning
  'learning': 'Learning and Courses',
+ # tags selfh.st renamed in late 2026 - folded back so category ids stay stable
+ 'personal-tracking': 'Tracking', 'web-ui': 'Front End', 'alternative-front-ends': 'Front End',
+ 'operating-system': 'Platform', 'feedback-and-voting': 'Feedback', 'backend-as-a-service': 'Backend',
+ 'ci-cd': 'Runners', 'caldav-carddav': 'Calendar & Contacts',
 }
 
 
